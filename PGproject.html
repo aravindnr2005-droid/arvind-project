@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Resume Builder Pro</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .hidden { display: none; }
+
+        .box {
+            width: 350px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px gray;
+            border-radius: 8px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover { background: #0056b3; }
+
+        .container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .form-section, .resume-section {
+            width: 50%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+        }
+
+        /* Templates */
+        .classic {
+            border-left: 5px solid #007bff;
+        }
+
+        .modern {
+            border-top: 5px solid #28a745;
+        }
+
+        .professional {
+            border: 2px solid #333;
+        }
+
+        /* Themes */
+        .light { background: white; color: black; }
+        .dark { background: #1e1e1e; color: white; }
+        .blue { background: #e6f0ff; color: #003366; }
+        .green { background: #e8fce8; color: #145214; }
+
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="loginPage" class="box">
+    <h2>Login</h2>
+    <input type="text" id="loginUser" placeholder="Username">
+    <input type="password" id="loginPass" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p>Don't have account? <a href="#" onclick="showRegister()">Register</a></p>
+</div>
+
+<!-- REGISTER PAGE -->
+<div id="registerPage" class="box hidden">
+    <h2>Register</h2>
+    <input type="text" id="regUser" placeholder="Username">
+    <input type="password" id="regPass" placeholder="Password">
+    <button onclick="register()">Register</button>
+    <p>Already have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+    <button onclick="logout()">Logout</button>
+    <h1>Resume Builder Pro</h1>
+
+    <div class="container">
+
+        <!-- FORM -->
+        <div class="form-section">
+
+            <h3>Select Template</h3>
+            <select id="template">
+                <option value="classic">Classic</option>
+                <option value="modern">Modern</option>
+                <option value="professional">Professional</option>
+            </select>
+
+            <h3>Select Background Theme</h3>
+            <select id="theme">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="blue">Blue</option>
+                <option value="green">Green</option>
+            </select>
+
+            <input type="file" id="photo" accept="image/*">
+
+            <input type="text" id="name" placeholder="Full Name">
+            <input type="email" id="email" placeholder="Email">
+            <input type="text" id="phone" placeholder="Phone">
+
+            <textarea id="summary" placeholder="Professional Summary"></textarea>
+            <textarea id="education" placeholder="Education"></textarea>
+            <textarea id="skills" placeholder="Skills (comma separated)"></textarea>
+            <textarea id="projects" placeholder="Projects"></textarea>
+            <textarea id="experience" placeholder="Experience"></textarea>
+
+            <button onclick="generateResume()">Generate Resume</button>
+            <button onclick="downloadPDF()">Download PDF</button>
+        </div>
+
+        <!-- PREVIEW -->
+        <div class="resume-section light" id="resume">
+            <img id="rphoto" src="https://via.placeholder.com/100">
+            <h2 id="rname"></h2>
+            <p id="remail"></p>
+            <p id="rphone"></p>
+
+            <h3>Summary</h3>
+            <p id="rsummary"></p>
+
+            <h3>Education</h3>
+            <p id="reducation"></p>
+
+            <h3>Skills</h3>
+            <ul id="rskills"></ul>
+
+            <h3>Projects</h3>
+            <p id="rprojects"></p>
+
+            <h3>Experience</h3>
+            <p id="rexperience"></p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+/* LOGIN SYSTEM */
+function showRegister() {
+    loginPage.classList.add("hidden");
+    registerPage.classList.remove("hidden");
+}
+
+function showLogin() {
+    registerPage.classList.add("hidden");
+    loginPage.classList.remove("hidden");
+}
+
+function register() {
+    localStorage.setItem("username", regUser.value);
+    localStorage.setItem("password", regPass.value);
+    alert("Registered Successfully!");
+    showLogin();
+}
+
+function login() {
+    if (loginUser.value === localStorage.getItem("username") &&
+        loginPass.value === localStorage.getItem("password")) {
+
+        loginPage.classList.add("hidden");
+        app.classList.remove("hidden");
+    } else {
+        alert("Invalid Credentials");
+    }
+}
+
+function logout() { location.reload(); }
+
+/* RESUME GENERATION */
+function generateResume() {
+
+    let resumeBox = document.getElementById("resume");
+
+    // Template
+    resumeBox.classList.remove("classic","modern","professional");
+    resumeBox.classList.add(document.getElementById("template").value);
+
+    // Theme
+    resumeBox.classList.remove("light","dark","blue","green");
+    resumeBox.classList.add(document.getElementById("theme").value);
+
+    // Get values properly
+    document.getElementById("rname").innerText =
+        document.getElementById("name").value;
+
+    document.getElementById("remail").innerText =
+        document.getElementById("email").value;
+
+    document.getElementById("rphone").innerText =
+        document.getElementById("phone").value;
+
+    document.getElementById("rsummary").innerText =
+        document.getElementById("summary").value;
+
+    document.getElementById("reducation").innerText =
+        document.getElementById("education").value;
+
+    document.getElementById("rprojects").innerText =
+        document.getElementById("projects").value;
+
+    document.getElementById("rexperience").innerText =
+        document.getElementById("experience").value;
+
+    // Skills
+    let skillsValue = document.getElementById("skills").value;
+    let skillsList = document.getElementById("rskills");
+    skillsList.innerHTML = "";
+
+    skillsValue.split(",").forEach(skill => {
+        let li = document.createElement("li");
+        li.innerText = skill.trim();
+        skillsList.appendChild(li);
+    });
+
+    // Photo
+    let file = document.getElementById("photo").files[0];
+    if (file) {
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById("rphoto").src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+}</script>
+
+</body>
+</html>
